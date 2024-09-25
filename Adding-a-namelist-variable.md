@@ -1,6 +1,45 @@
+A namelist variable is a quantity set at run time in some Fortran module. To add a new namelist variable, first you should find the module where similar (e.g., same physical process) namelist variables are defined. Once you find this, the key information is the name of the namelist containing that variable. For instance, in this Fortran statement:
+
+`namelist /sec_ice_nl/ rafsip_on, forestfileALL`,
+
+the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while `rafsip_on` and `forestfileALL` are namelist variables.
+
 1. **Define the variable**
+    * The namelist variable is defined in &lt;CAM root&gt;/bld/namelist_files/namelist_definition.xml
+    * Find the appropriate group (see above for an example of what to look for in the code)
+    * Add a new entry at the end of that section. Two examples:
+```
+    <entry id="rafsip_on" type="logical" category="microphys"
+           group="sec_ice_nl" valid_values="" >
+      If .true., compute secondary ice production using random forests method.
+      Default: .true.
+    </entry>
+
+    <entry id="forestfileALL" type="char*256" input_pathname="abs" category="microphys"
+           group="sec_ice_nl" valid_values="" >
+      ML parameters for the forestALL RFR model.
+      Georgakaki, P., &amp; Nenes, A. (2024).
+      RaFSIP: Parameterizing ice multiplication in models using a machine learning
+      approach. Journal of Advances in Modeling Earth Systems, 16,
+      e2023MS003923.
+      https://doi.org/10.1029/2023MS003923
+      Default: None
+    </entry>
+```
+    Some notes on these entries:
+    * The `id` must be unique across all namelist entries in the namelist_definition.xml file. It also must match the variable in the associated Fortran `namelist` statement.
+    * The `type` field can be "integer", "logical", "real", or "char".
+        * "char" fields are defined with a length, e.g., "char*16" or "char*256".
+        * A namelist variable that is an array also has a array-length specifier in parenthesis, e.g., integer(10), char*256(2).
+    * If a namelist variable represents the path to a file, it should include the `input_pathname="abs"` entry.
+    * The `category` field is a logical grouping that can be useful when searching for namelist entries.
+    * The `group` field is the name of the namelist that will be read. This _must_ match the Fortran namelist entry.
+    * `valid_values` is a comma-separated list of valid values for namelist entries with a limited set of valid entries.
+   * Good documentation really helps users understand a namelist variable so be sure to fill in this section.
 2. **Set at least one default value**
+    * Default values for namelist variables are in &lt;CAM root&gt;/bld/namelist_files/namelist_defaults_cam.xml
 3. **Make sure the variable shows up in atm_in when appropriate**
+    * This is done by adding some perl code to &lt;CAM root&gt;/bld/build-namelist
 4. **Add variable to a module**
 5. **Add the variable to the namelist reading routine**
     1. **Set a default value in the code**
