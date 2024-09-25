@@ -38,6 +38,10 @@ the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while 
    * Good documentation really helps users understand a namelist variable so be sure to fill in this section.
 2. **Set at least one default value**
     * Default values for namelist variables are in &lt;CAM root&gt;/bld/namelist_files/namelist_defaults_cam.xml
+    * Find a section in the file which has other defaults from the same namelist group and add at least one entry.
+    * If the namelist variable is `foo` and the default value is `bar`, the entry would be of the form:
+
+    ` <foo>bar</foo>` 
 3. **Make sure the variable shows up in atm_in when appropriate**
     * This is done by adding some perl code to &lt;CAM root&gt;/bld/build-namelist
 4. **Add variable to a module**
