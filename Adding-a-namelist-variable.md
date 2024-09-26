@@ -41,9 +41,16 @@ the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while 
     * Find a section in the file which has other defaults from the same namelist group and add at least one entry.
     * If the namelist variable is `foo` and the default value is `bar`, the entry would be of the form:
 
-    ` <foo>bar</foo>` 
+    ` <foo>bar</foo>`
+    * If the variable is an array, the values are a comma-separated list:
+
+    ` <foo>bar,bar,baz,qux</foo>`
 3. **Make sure the variable shows up in atm_in when appropriate**
     * This is done by adding some perl code to &lt;CAM root&gt;/bld/build-namelist
+    * If you are adding a new namelist variable, you should be able to find the section where the current variables in the namelist are located.
+    * If there is at least one entry in namelist_defaults_cam.xml, you should be able to simply add:
+
+    `add_default($nl, '<variable_name>');`
 4. **Add variable to a module**
 5. **Add the variable to the namelist reading routine**
     1. **Set a default value in the code**
