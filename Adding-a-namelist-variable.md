@@ -25,7 +25,6 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
       Default: None
     </entry>
 
-
     <entry id="feat_param" type="integer(2)" category="microphys"
            group="feature_nl" valid_values="2,3,4,5" >
       Tuning parameters for foobar feature method.
@@ -72,7 +71,7 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
     !! Namelist variables
     use shr_kind_mod, only: cl => shr_kind_cl
     logical,           public, protected :: feat_on = .false.
-    integer,           public, protected :: foobar_rounds(-1)
+    integer,           public, protected :: foobar_rounds(2) = -1
     character(len=CL), public, protected :: feat_configfile = 'NONE'
     ```
 5. **Add the variable to the namelist reading routine**
