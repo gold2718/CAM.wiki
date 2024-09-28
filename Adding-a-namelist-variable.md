@@ -64,9 +64,8 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
 
     `add_default($nl, '<variable_name>');`
 4. **Add variable to a module**
-    * The desired Fortran variable name can match the namelist variable, however, it does not have to.
+    * The desired Fortran variable name can match the namelist variable, however, it does not have to. The sample code below includes examples of both cases.
     * Namelist module variables should be `protected` so that other routines can not modify them.
-    * In the sample code below, we define one variable with the same name and one which is different.
     * If possible, namelist module variables should be set to an invalid value. Otherwise, they should be set to the default value.
 
     ```
