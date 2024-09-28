@@ -72,7 +72,7 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
     !! Namelist variables
     use shr_kind_mod, only: cl => shr_kind_cl
     logical, public, protected :: feat_on = .false.
-    integer feat_param(-1)
+    integer, public, protected :: foobar_rounds(-1)
     character(len=CL) :: feat_configfile = 'NONE'
     ```
 5. **Add the variable to the namelist reading routine**
