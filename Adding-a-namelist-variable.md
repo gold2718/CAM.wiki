@@ -1,8 +1,8 @@
 A namelist variable is a quantity set at run time in some Fortran module. To add a new namelist variable, first you should find the module where similar (e.g., same physical process) namelist variables are defined. Once you find this, the key information is the name of the namelist containing that variable. For instance, in this Fortran statement:
 
-`namelist /sec_ice_nl/ rafsip_on, forestfileALL`,
+`namelist /sec_ice_nl/ rafsip_on, raf_forestfileALL`,
 
-the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while `rafsip_on` and `forestfileALL` are namelist variables.
+the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while `rafsip_on` and `raf_forestfileALL` are namelist variables.
 
 1. **Define the variable**
     * The namelist variable is defined in &lt;CAM root&gt;/bld/namelist_files/namelist_definition.xml
@@ -15,7 +15,7 @@ the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while 
       Default: .true.
     </entry>
 
-    <entry id="forestfileALL" type="char*256" input_pathname="abs" category="microphys"
+    <entry id="raf_forestfileALL" type="char*256" input_pathname="abs" category="microphys"
            group="sec_ice_nl" valid_values="" >
       ML parameters for the forestALL RFR model.
       Georgakaki, P., &amp; Nenes, A. (2024).
@@ -52,6 +52,16 @@ the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while 
 
     `add_default($nl, '<variable_name>');`
 4. **Add variable to a module**
+    * The desired Fortran variable name can match the namelist variable, however, it does not have to.
+    * Namelist module variables should be `protected` so that other routines can not modify them.
+    * In the sample code below, we define one variable with the same name and one which is different.
+    * If possible, namelist module variables should be set to an invalid value. Otherwise, they should be set to the default value.
+
+    ```
+    !! Namelist variables
+    logical, public, protected :: rafsip_on = .false.
+    character(len=256) :: forestfileALL = 'NONE'
+    ```
 5. **Add the variable to the namelist reading routine**
     1. **Set a default value in the code**
     2. **Add the variable to the namelist**
