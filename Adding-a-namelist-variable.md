@@ -1,28 +1,40 @@
 A namelist variable is a quantity set at run time in some Fortran module. To add a new namelist variable, first you should find the module where similar (e.g., same physical process) namelist variables are defined. Once you find this, the key information is the name of the namelist containing that variable. For instance, in this Fortran statement:
 
-`namelist /sec_ice_nl/ rafsip_on, raf_forestfileALL`,
+`namelist /feature_nl/ feat_on, feat_configfile, feat_param`,
 
-the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while `rafsip_on` and `raf_forestfileALL` are namelist variables.
+the namelist is `feature_nl`. Below, we refer to this as a namelist group while `feat_on`, `feat_param`, and `feat_configfile` are namelist variables.
 
 1. **Define the variable**
     * The namelist variable is defined in &lt;CAM root&gt;/bld/namelist_files/namelist_definition.xml
     * Find the appropriate group (see above for an example of what to look for in the code)
     * Add a new entry at the end of that section. Two examples:
 ```
-    <entry id="rafsip_on" type="logical" category="microphys"
-           group="sec_ice_nl" valid_values="" >
-      If .true., compute secondary ice production using random forests method.
+    <entry id="feat_on" type="logical" category="microphys"
+           group="feature_nl" valid_values="" >
+      If .true., compute the new feature using the foobar method.
       Default: .true.
     </entry>
 
-    <entry id="raf_forestfileALL" type="char*256" input_pathname="abs" category="microphys"
-           group="sec_ice_nl" valid_values="" >
-      ML parameters for the forestALL RFR model.
-      Georgakaki, P., &amp; Nenes, A. (2024).
-      RaFSIP: Parameterizing ice multiplication in models using a machine learning
-      approach. Journal of Advances in Modeling Earth Systems, 16,
-      e2023MS003923.
-      https://doi.org/10.1029/2023MS003923
+    <entry id="feat_configfile" type="char*256" input_pathname="abs" category="microphys"
+           group="feature_nl" valid_values="" >
+      ML parameter file for foobar feature method.
+      Dunning, D., &amp; Kruger, J. (2024).
+      foobar: Convincing ice particles to behave in clouds. Annals of Improbable Research, 30,
+      314.
+      https://doi.org/12.3456/7890123
+      Default: None
+    </entry>
+
+
+    <entry id="feat_param" type="integer(2)" category="microphys"
+           group="feature_nl" valid_values="2,3,4,5" >
+      Tuning parameters for foobar feature method.
+      feat_param(1) is the number of foo rounds
+      feat_param(2) is the number of bar rounds
+      Dunning, D., &amp; Kruger, J. (2024).
+      foobar: Convincing ice particles to behave in clouds. Annals of Improbable Research, 30,
+      314.
+      https://doi.org/12.3456/7890123
       Default: None
     </entry>
 ```
@@ -59,8 +71,10 @@ the namelist is `sec_ice_nl`. Below, we refer to this as a namelist group while 
 
     ```
     !! Namelist variables
-    logical, public, protected :: rafsip_on = .false.
-    character(len=256) :: forestfileALL = 'NONE'
+    use shr_kind_mod, only: cl => shr_kind_cl
+    logical, public, protected :: feat_on = .false.
+    integer feat_param(-1)
+    character(len=CL) :: feat_configfile = 'NONE'
     ```
 5. **Add the variable to the namelist reading routine**
     1. **Set a default value in the code**
