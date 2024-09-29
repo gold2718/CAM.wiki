@@ -66,20 +66,14 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
     * The desired Fortran variable name can match the namelist variable, however, it does not have to. The sample code below includes examples of both cases.
     * Namelist module variables should be `protected` so that other routines can not modify them.
     * If possible, namelist module variables should be set to an invalid value. Otherwise, they should be set to the default value.
-
-    ```
-    !! Namelist variables
-    use shr_kind_mod, only: cl => shr_kind_cl
-    logical,           public, protected :: feat_on = .false.
-    integer,           public, protected :: foobar_rounds(2) = -1
-    character(len=CL), public, protected :: feat_configfile = 'NONE'
-    ```
+    * See lines 12-14 below for an example
 5. **Add the variable to the namelist reading routine**
-    1. **Set a default value in the code**
-    2. **Add the variable to the namelist**
-    3. **Broadcast the variable's value to all MPI tasks**
-    4. **Check for any inconsistency in the variable value**
-    5. **Log the variable's value**
+    1. **Add the variable to the namelist**: lines 34 below
+    2. **Set a default value in the code**: lines 37 - 39 below
+    3. **Broadcast the variable's value to all MPI tasks**: lines 55 - 59 below
+    4. **Set module variable if different**: line 62 below
+    4. **Check for any inconsistency in the variable value**: lines 65 - 69 below
+    5. **Log the variable's value**: lines 72 - 80 below
 
 ```
 01: module feature
@@ -145,18 +139,23 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
 61:       ! Set module variables (if different)
 62:       foobar_rounds(:) = feat_param(:)
 63: 
-64:       ! Report the settings
-65:       if (masterproc) then
-66:          write(iulog ,*) 'Microphysics feature namelist:'
-67:          write(iulog ,*) '  feat_on         = ', feat_on
-68:          if (feat_on) then
-69:             write(iulog, *) '  foo rounds      = ', foobar_rounds(1)
-70:             write(iulog, *) '  bar rounds      = ', foobar_rounds(2)
-71:             write(iulog, *) '  feat_configfile = ', trim(feat_configfile)
-72:          end if
-73:       end if
-74: 
-75:    end subroutine feature_readnl
-76: 
-77: end module feature
+64:       ! Check for inconsistent settings
+65:       if (ANY(foobar_rounds) /= -1) then
+66:          if (masterproc) then
+67:             write(iulog, *) "WARNING: feat_param is set but feat_on is .false."
+68:          end if
+69:       end if
+70: 
+71:       ! Report the settings
+72:       if (masterproc) then
+73:          write(iulog ,*) 'Microphysics feature namelist:'
+74:          write(iulog ,*) '  feat_on         = ', feat_on
+75:          if (feat_on) then
+76:             write(iulog, *) '  foo rounds      = ', foobar_rounds(1)
+77:             write(iulog, *) '  bar rounds      = ', foobar_rounds(2)
+78:             write(iulog, *) '  feat_configfile = ', trim(feat_configfile)
+79:          end if
+80:       end if
+81:    end subroutine feature_readnl
+82: end module feature
 ```
