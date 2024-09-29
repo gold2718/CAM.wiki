@@ -140,7 +140,7 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
 62:       foobar_rounds(:) = feat_param(:)
 63: 
 64:       ! Check for inconsistent settings
-65:       if (ANY(foobar_rounds) /= -1) then
+65:       if (ANY(foobar_rounds /= -1)) then
 66:          if (masterproc) then
 67:             write(iulog, *) "WARNING: feat_param is set but feat_on is .false."
 68:          end if
