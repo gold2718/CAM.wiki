@@ -109,7 +109,7 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
 30:       ! Local variables
 31:       integer                     :: unitn, ierr
 32:       integer                     :: feat_param(2)
-33:       character(len=*), parameter :: subname = 'sec_ice_readnl'
+33:       character(len=*), parameter :: subname = 'sec_ice_readnl: '
 34:
 35:       ! Define the namelist
 36:       namelist /feature_nl/ feat_on, feat_param, feat_configfile
@@ -126,7 +126,7 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
 47:          if (ierr == 0) then
 48:             read(unitn, feature_nl, iostat=ierr)
 49:             if (ierr /= 0) then
-50:                call endrun(subname//':: ERROR reading namelist')
+50:                call endrun(subname//'ERROR reading namelist')
 51:             end if
 52:          end if
 53:          close(unitn)
