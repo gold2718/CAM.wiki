@@ -68,94 +68,111 @@ the namelist is `feature_nl`. Below, we refer to this as a namelist group while 
     * If possible, namelist module variables should be set to an invalid value. Otherwise, they should be set to the default value.
     * See lines 12-14 below for an example
 5. **Add the variable to the namelist reading routine**
-    1. **Add the variable to the namelist**: lines 34 below
-    2. **Set a default value in the code**: lines 37 - 39 below
-    3. **Broadcast the variable's value to all MPI tasks**: lines 55 - 59 below
-    4. **Set module variable if different**: line 62 below
-    4. **Check for any inconsistency in the variable value**: lines 65 - 69 below
-    5. **Log the variable's value**: lines 72 - 80 below
+    1. **Add the variable to the namelist**: line 35 below
+    2. **Set a default value in the code**: lines 39 - 41 below
+    3. **Broadcast the variable's value to all MPI tasks**: lines 55 - 73 below
+        - Note there is an error check and `endrun` call for each broadcast call.
+    4. **Set module variable if different**: line 76 below
+    4. **Check for any inconsistency in the variable value**: lines 79 - 83 below
+    5. **Log the variable's value**: lines 86 - 94 below
 
 ```
 01: module feature
-02: 
+02:
 03:    use shr_kind_mod, only: cl => shr_kind_cl
-04: 
+04:
 05:    implicit none
 06:    private
-07: 
+07:
 08:    !! Public interfaces
 09:    public feature_readnl
-10: 
+10:
 11:    !! Namelist variables (public)
 12:    logical,           public, protected :: feat_on = .false.
 13:    integer,           public, protected :: foobar_rounds(2) = -1
 14:    character(len=CL), public, protected :: feat_configfile = 'None'
-15: 
+15:
 16: contains
-17: 
+17:
 18:    subroutine feature_readnl(nlfile)
 19:       use mpi,            only: mpi_character, mpi_logical, mpi_integer
-20:       use spmd_utils,     only: masterproc, mstrid=>masterprocid, mpicom
-21:       use namelist_utils, only: find_group_name
-22:       use cam_abortutils, only: endrun
-23:       use cam_logfile,    only: iulog
-24: 
-25:       ! path to file containing namelist input
-26:       character(len=*), intent(in) :: nlfile
-27: 
-28:       ! Local variables
-29:       integer                     :: unitn, ierr
-30:       integer                     :: feat_param(2)
-31:       character(len=*), parameter :: subname = 'sec_ice_readnl'
-32: 
-33:       ! Define the namelist
-34:       namelist /feature_nl/ feat_on, feat_param, feat_configfile
-35: 
-36:       ! Initialize all namelist variables
-37:       feat_on = .false.
-38:       feat_configfile = 'None'
-39:       feat_param(:) = foobar_rounds(:)
-40: 
-41:       ! Read the namelist
-42:       if (masterproc) then
-43:          open(newunit=unitn, file=trim(nlfile), status='old' )
-44:          call find_group_name(unitn, 'feature_nl', status=ierr)
-45:          if (ierr == 0) then
-46:             read(unitn, feature_nl, iostat=ierr)
-47:             if (ierr /= 0) then
-48:                call endrun(subname//':: ERROR reading namelist')
-49:             end if
-50:          end if
-51:          close(unitn)
-52:       end if
-53: 
-54:       ! Broadcast values to all MPI tasks
-55:       call MPI_Bcast(feat_on, 1, mpi_logical, mstrid, mpicom, ierr)
-56:       call MPI_Bcast(feat_configfile, len(feat_configfile), mpi_character,    &
-57:            mstrid, mpicom, ierr)
-58:       call MPI_Bcast(feat_param,      size(feat_param),     mpi_integer,      &
-59:            mstrid, mpicom, ierr)
-60: 
-61:       ! Set module variables (if different)
-62:       foobar_rounds(:) = feat_param(:)
-63: 
-64:       ! Check for inconsistent settings
-65:       if (ANY(foobar_rounds /= -1)) then
-66:          if (masterproc) then
-67:             write(iulog, *) "WARNING: feat_param is set but feat_on is .false."
-68:          end if
-69:       end if
-70: 
-71:       ! Report the settings
-72:       if (masterproc) then
-73:          write(iulog ,*) 'Microphysics feature namelist:'
-74:          write(iulog ,*) '  feat_on         = ', feat_on
-75:          if (feat_on) then
-76:             write(iulog, *) '  foo rounds      = ', foobar_rounds(1)
-77:             write(iulog, *) '  bar rounds      = ', foobar_rounds(2)
-78:             write(iulog, *) '  feat_configfile = ', trim(feat_configfile)
-79:          end if
-80:       end if
-81:    end subroutine feature_readnl
-82: end module feature
+20:       use mpi,            only: mpi_bcast, MPI_SUCCESS
+21:       use spmd_utils,     only: masterproc, mstrid=>masterprocid, mpicom
+22:       use string_utils,   only: int2str
+23:       use namelist_utils, only: find_group_name
+24:       use cam_abortutils, only: endrun
+25:       use cam_logfile,    only: iulog
+26:
+27:       ! path to file containing namelist input
+28:       character(len=*), intent(in) :: nlfile
+29:
+30:       ! Local variables
+31:       integer                     :: unitn, ierr
+32:       integer                     :: feat_param(2)
+33:       character(len=*), parameter :: subname = 'sec_ice_readnl'
+34:
+35:       ! Define the namelist
+36:       namelist /feature_nl/ feat_on, feat_param, feat_configfile
+37:
+38:       ! Initialize all namelist variables
+39:       feat_on = .false.
+40:       feat_configfile = 'None'
+41:       feat_param(:) = foobar_rounds(:)
+42:
+43:       ! Read the namelist
+44:       if (masterproc) then
+45:          open(newunit=unitn, file=trim(nlfile), status='old' )
+46:          call find_group_name(unitn, 'feature_nl', status=ierr)
+47:          if (ierr == 0) then
+48:             read(unitn, feature_nl, iostat=ierr)
+49:             if (ierr /= 0) then
+50:                call endrun(subname//':: ERROR reading namelist')
+51:             end if
+52:          end if
+53:          close(unitn)
+54:       end if
+55:
+56:       ! Broadcast values to all MPI tasks
+57:       call MPI_Bcast(feat_on, 1, mpi_logical, mstrid, mpicom, ierr)
+58:       if (ierr /= MPI_SUCCESS) then
+59:          call endrun(subname//"Error "//int2str(ierr)//                       &
+60:               " broadcasting 'feat_on'")
+61:       end if
+62:       call MPI_Bcast(feat_configfile, len(feat_configfile), mpi_character,    &
+63:            mstrid, mpicom, ierr)
+64:       if (ierr /= MPI_SUCCESS) then
+65:          call endrun(subname//"Error "//int2str(ierr)//                       &
+66:               " broadcasting 'feat_configfile'")
+67:       end if
+68:       call MPI_Bcast(feat_param,      size(feat_param),     mpi_integer,      &
+69:            mstrid, mpicom, ierr)
+70:       if (ierr /= MPI_SUCCESS) then
+71:          call endrun(subname//"Error "//int2str(ierr)//                       &
+72:               " broadcasting 'feat_param'")
+73:       end if
+74: 
+75:       ! Set module variables (if different)
+76:       foobar_rounds(:) = feat_param(:)
+77: 
+78:       ! Check for inconsistent settings
+79:       if (ANY(foobar_rounds /= -1)) then
+80:          if (masterproc) then
+81:             write(iulog, *) "WARNING: feat_param is set but feat_on is .false."
+82:          end if
+83:       end if
+84: 
+85:       ! Report the settings
+86:       if (masterproc) then
+87:          write(iulog ,*) 'Microphysics feature namelist:'
+88:          write(iulog ,*) '  feat_on         = ', feat_on
+89:          if (feat_on) then
+90:             write(iulog, *) '  foo rounds      = ', foobar_rounds(1)
+91:             write(iulog, *) '  bar rounds      = ', foobar_rounds(2)
+92:             write(iulog, *) '  feat_configfile = ', trim(feat_configfile)
+93:          end if
+94:       end if
+95: 
+96:    end subroutine feature_readnl
+97: 
+98: end module feature
 ```
