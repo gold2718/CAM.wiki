@@ -22,3 +22,10 @@ The basic steps are:
 1. Update the PUMAS external with changes from ESCOMP/PUMAS
     1. Find changes in versions from the .gitmodules file between the `<start_tag>` and the `<end_tag>`
 1. Understand and document every namelist change
+    1. Make sure that all changes to be adopted by NorESMhub/CAM are included either in namelist_defaults_cam.xml or in the appropriate use case files. Some correspondences to check:
+        - 1850_cam_lt.xml &#8594; 1850_camnor_lt_osloaero.xml
+        - 1850_cam_lt.xml &#8594; 1850_camnor_lt_tropmam4
+        - hist_cam_lt.xml &#8594; hist_camnor_lt_osloaero
+        - hist_cam_lt.xml &#8594; hist_camnor_lt_tropmam4
+        - ?? &#8594; 2000_camnor_osloaero
+        - ?? &#8594; 2000_camnor_tropmam4
