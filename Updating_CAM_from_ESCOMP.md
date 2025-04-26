@@ -18,7 +18,8 @@ The basic steps are:
     1. Carefully incorporate these differences into the NorESM version of the file
 1. Update the Oslo Aero external
     1. For each file in src_cam follow the steps for protected files above but use the original CAM source file changes as a guide
-    1. Apply any necessary interface changes to files in src
+    1. Apply any necessary interface changes to files in src.
+        - Always look at changes in src/chemistry/modal_aero/aero_model.F90
 1. Update the PUMAS external with changes from ESCOMP/PUMAS
     1. Find changes in versions from the .gitmodules file between the `<start_tag>` and the `<end_tag>`
 1. Understand and document every namelist change
